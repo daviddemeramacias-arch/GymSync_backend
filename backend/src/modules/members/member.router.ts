@@ -233,6 +233,33 @@ router.patch('/users/:id/deactivate', authGuard, requireRoles(1, 2), async (req:
   } catch (e) { next(e); }
 });
 
+// Eliminar socio por completo (borra historial relacionado)
+router.delete('/users/:id', authGuard, requireRoles(1, 2), async (req: any, res: any, next: any) => {
+  const qr = AppDataSource.createQueryRunner();
+  await qr.connect();
+  await qr.startTransaction();
+  try {
+    const id = req.params.id;
+    const rows = await qr.query('SELECT id FROM users WHERE id=?', [id]);
+    if (!rows.length) throw new AppError('Socio no encontrado', 404);
+
+    await qr.query('DELETE FROM access_tokens WHERE user_id=?', [id]).catch(() => null);
+    await qr.query('DELETE FROM workout_logs WHERE user_id=?', [id]).catch(() => null);
+    await qr.query('DELETE FROM payments WHERE user_id=?', [id]).catch(() => null);
+    await qr.query('DELETE FROM orders WHERE user_id=?', [id]).catch(() => null);
+    await qr.query('DELETE FROM memberships WHERE user_id=?', [id]).catch(() => null);
+    await qr.query('DELETE FROM users WHERE id=?', [id]);
+
+    await qr.commitTransaction();
+    res.json({ status: 'success', message: 'Socio eliminado por completo' });
+  } catch (e) {
+    await qr.rollbackTransaction();
+    next(e);
+  } finally {
+    await qr.release();
+  }
+});
+
 // Cambiar el plan de una membresía activa
 router.patch('/memberships/:id/plan', authGuard, requireRoles(1, 2), [
   body('plan_id').isString().notEmpty(),

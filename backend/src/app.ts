@@ -50,14 +50,43 @@ export class AppFactory {
       },
     }));
 
-    const allowedOrigins = [
+    // Se acepta tanto localhost como 127.0.0.1 (y ::1) para cada app, porque el
+    // navegador manda el Origin tal cual se abrió la página. Sin esto, abrir el
+    // panel en 127.0.0.1:4200 hace que el backend rechace el CORS y el front
+    // solo muestre "Failed to fetch".
+    const configuredOrigins = [
       process.env.ADMIN_WEB_URL || 'http://localhost:4200',
       process.env.PWA_URL || 'http://localhost:4201',
     ];
+    const allowedOrigins = Array.from(
+      new Set(
+        configuredOrigins
+          .flatMap((url) => url.split(','))
+          .map((url) => url.trim().replace(/\/$/, ''))
+          .filter(Boolean)
+          .flatMap((url) => [url, url.replace('://localhost', '://127.0.0.1')])
+      )
+    );
+
+    // En desarrollo también se acepta cualquier equipo de la red local
+    // (celular/tablet abriendo la PWA por la IP de esta PC). En producción
+    // solo se permiten los orígenes configurados.
+    const isLocalNetworkOrigin = (origin: string): boolean =>
+      /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})(:\d+)?$/.test(
+        origin
+      );
+    // Túneles https temporales para pruebas en celular (solo dev).
+    const isDevTunnelOrigin = (origin: string): boolean =>
+      /^https:\/\/[a-z0-9-]+\.(loca\.lt|trycloudflare\.com|ngrok-free\.app|ngrok\.io)$/i.test(origin);
+    const allowLanOrigins = process.env.NODE_ENV !== 'production';
 
     app.use(cors({
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (
+          !origin ||
+          allowedOrigins.includes(origin) ||
+          (allowLanOrigins && (isLocalNetworkOrigin(origin) || isDevTunnelOrigin(origin)))
+        ) {
           callback(null, true);
         } else {
           callback(new Error(`CORS: Origen no permitido — ${origin}`));
