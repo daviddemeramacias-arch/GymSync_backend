@@ -4,6 +4,13 @@ export async function createProduct(d:any){ await AppDataSource.query('INSERT IN
 export async function listProducts(gym_id:string){ return AppDataSource.query('SELECT * FROM products WHERE gym_id=? AND is_active=true',[gym_id]); }
 export async function updateProduct(id:string,d:any){ const fields=[];const p=[]; for(const k of ['name','description','category','price','stock','min_stock','image_url','is_active']){if(d[k]!==undefined){fields.push(k+'=?');p.push(d[k]);}} if(!fields.length) throw new Error('Sin cambios'); p.push(id); await AppDataSource.query('UPDATE products SET '+fields.join(',')+' WHERE id=?',p); const rows=await AppDataSource.query('SELECT * FROM products WHERE id=?',[id]); if(!rows.length) throw new Error('Producto no encontrado'); return rows[0]; }
 
+export async function deleteProduct(id:string){
+  const rows = await AppDataSource.query('SELECT id FROM products WHERE id=?', [id]);
+  if (!rows.length) throw new AppError('Producto no encontrado', 404);
+  await AppDataSource.query('DELETE FROM products WHERE id=?', [id]);
+  return { id };
+}
+
 export async function createOrder(gym_id:string,user_id:string,product_id:string,quantity=1){
   const prods = await AppDataSource.query('SELECT * FROM products WHERE id=?', [product_id]);
   const prod = prods[0];

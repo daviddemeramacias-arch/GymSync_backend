@@ -135,6 +135,30 @@ router.patch('/memberships/:id/freeze', authGuard, requireRoles(1, 2), async (re
   } catch (e) { next(e); }
 });
 
+// Extender dias de una membresia (suma N dias al vencimiento actual; si ya vencio, suma desde hoy)
+router.patch('/memberships/:id/extend', authGuard, requireRoles(1, 2), [
+  body('days').isInt({ min: 1, max: 365 }).withMessage('days debe ser un entero entre 1 y 365'),
+], validate, async (req: any, res: any, next: any) => {
+  try {
+    const days = Number(req.body.days);
+    const rows = await AppDataSource.query('SELECT id, end_date, status FROM memberships WHERE id=?', [req.params.id]);
+    if (!rows.length) throw new AppError('Membresia no encontrada', 404);
+    await AppDataSource.query(
+      `UPDATE memberships
+       SET end_date = DATE_ADD(GREATEST(COALESCE(end_date, CURDATE()), CURDATE()), INTERVAL ? DAY),
+           status = 'ACTIVE'
+       WHERE id=?`,
+      [days, req.params.id]
+    );
+    const updated = await AppDataSource.query('SELECT * FROM memberships WHERE id=?', [req.params.id]);
+    await AppDataSource.query(
+      `INSERT INTO audit_logs (user_id, action, entity, entity_id, meta_json) VALUES (?, 'EXTEND', 'membership', ?, ?)`,
+      [req.user?.sub || null, req.params.id, JSON.stringify({ days })]
+    ).catch(() => null);
+    res.json({ status: 'success', message: `Membresia extendida ${days} dias`, membership: updated[0] });
+  } catch (e) { next(e); }
+});
+
 // Create socio + PIN
 router.post('/users', authGuard, requireRoles(1,2), [
   body('gym_id').optional().isString(),
