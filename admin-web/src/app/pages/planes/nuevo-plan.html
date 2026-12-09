@@ -1,0 +1,44 @@
+<div class="page">
+  <div class="card">
+    <div class="head">
+      <div>
+        <h2>Nuevo plan</h2>
+        <p class="muted">Define precio y duración de la membresía.</p>
+      </div>
+    </div>
+
+    <p class="banner" [class.error]="isError" [class.ok]="!isError && msg" *ngIf="msg">{{ msg }}</p>
+
+    <label for="pn">Nombre del plan</label>
+    <input id="pn" [(ngModel)]="plan.name" placeholder="Mensual full" />
+
+    <label for="pd">Descripción</label>
+    <input id="pd" [(ngModel)]="plan.description" placeholder="Acceso libre + rutina" />
+
+    <div class="form-row">
+      <div>
+        <label for="pp">Precio (USD)</label>
+        <input id="pp" [(ngModel)]="plan.price" type="number" min="0" step="0.5" />
+      </div>
+      <div>
+        <label for="pdu">Duración (días)</label>
+        <input id="pdu" [(ngModel)]="plan.duration_days" type="number" min="1" />
+      </div>
+    </div>
+
+    <label for="pg">Gym ID</label>
+    <input id="pg" [(ngModel)]="plan.gym_id" (ngModelChange)="syncGym($event)" list="gym-ids" class="mono" maxlength="3" placeholder="001" />
+    <datalist id="gym-ids">
+      <option *ngFor="let g of gyms" [value]="g.id">{{ g.name }}</option>
+      <option *ngIf="nextGymId" [value]="nextGymId">Siguiente disponible</option>
+    </datalist>
+    <p class="hint">
+      Siguiente automático: <strong>{{ nextGymId }}</strong>.
+      <button type="button" class="link" (click)="useNextGymId()">Usar siguiente</button>
+    </p>
+
+    <div class="actions">
+      <button class="btn" (click)="createPlan()">Crear plan</button>
+    </div>
+  </div>
+</div>

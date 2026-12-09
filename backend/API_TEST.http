@@ -9,7 +9,7 @@ GET {{base}}/health
 POST {{base}}/auth/login-pin
 Content-Type: application/json
 
-{"phone":"+593999999999","pin":"1234"}
+{"phone":"0999000001","pin":"1234"}
 
 ### Auth - Perfil
 GET {{base}}/auth/me

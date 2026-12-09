@@ -1,0 +1,55 @@
+<div class="page">
+  <div class="card">
+    <div class="head">
+      <div>
+        <h2>{{ editingId ? 'Editar cuenta' : 'Nueva cuenta bancaria' }}</h2>
+        <p class="muted">Cuentas para que los socios realicen depósitos/transferencias.</p>
+      </div>
+      <button class="btn ghost sm" type="button" (click)="newAccount()">{{ editingId ? 'Nueva cuenta' : 'Limpiar' }}</button>
+    </div>
+
+    <p class="banner" [class.error]="isError" [class.ok]="!isError && msg" *ngIf="msg">{{ msg }}</p>
+
+    <div class="form-grid">
+      <div>
+        <label for="bank">Banco</label>
+        <input id="bank" [(ngModel)]="form.bank_name" placeholder="Ej. Banco Pichincha" />
+      </div>
+      <div>
+        <label for="type">Tipo de cuenta</label>
+        <select id="type" [(ngModel)]="form.account_type">
+          <option value="SAVINGS">Ahorros</option>
+          <option value="CHECKING">Corriente</option>
+        </select>
+      </div>
+      <div>
+        <label for="num">Número de cuenta</label>
+        <input id="num" [(ngModel)]="form.account_number" placeholder="Número de cuenta" />
+      </div>
+      <div>
+        <label for="holder">Titular</label>
+        <input id="holder" [(ngModel)]="form.account_holder" placeholder="Nombre del titular" />
+      </div>
+      <div>
+        <label for="idnum">CI / RUC (opcional)</label>
+        <input id="idnum" [(ngModel)]="form.id_number" placeholder="Identificación" />
+      </div>
+      <div>
+        <label for="gym">Gym ID</label>
+        <input id="gym" [(ngModel)]="form.gym_id" class="mono" />
+      </div>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" [(ngModel)]="form.is_active" />
+      <span>Cuenta activa (visible para socios en la PWA)</span>
+    </label>
+
+    <div class="actions">
+      <button class="btn" type="button" (click)="save()" [disabled]="saving">
+        {{ saving ? 'Guardando...' : 'Guardar' }}
+      </button>
+      <button class="btn ghost" type="button" *ngIf="editingId" (click)="newAccount()">Cancelar</button>
+    </div>
+  </div>
+</div>

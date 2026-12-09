@@ -1,0 +1,29 @@
+<div class="page">
+  <div class="grid two">
+    <div class="card">
+      <h2>Registrar pedido</h2>
+      <p class="muted">Genera un token de pickup de un solo uso.</p>
+
+      <p class="banner" [class.error]="isError" [class.ok]="!isError" *ngIf="msg">{{ msg }}</p>
+
+      <label for="mprod">Producto</label>
+      <select id="mprod" [(ngModel)]="order.product_id">
+        <option value="">Selecciona un producto</option>
+        <option *ngFor="let p of products" [value]="p.id">{{ p.name }} - {{ money(p.price) }}</option>
+      </select>
+
+      <label for="muser">Socio</label>
+      <select id="muser" [(ngModel)]="order.user_id">
+        <option value="">Selecciona un socio</option>
+        <option *ngFor="let s of socios" [value]="s.id">{{ s.first_name }} {{ s.last_name }} - {{ s.phone }}</option>
+      </select>
+
+      <label for="mqty">Cantidad</label>
+      <input id="mqty" [(ngModel)]="order.quantity" type="number" min="1" />
+
+      <div class="actions">
+        <button class="btn" (click)="orderProduct()">Generar pedido</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -2,33 +2,62 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIf } from '@angular/common';
 import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
+import { errorMessage } from '../../core/api.service';
+import { Icon } from '../../shared/icon';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, NgIf],
+  imports: [FormsModule, NgIf, Icon],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
 export class Login {
   constructor(private auth: AuthService, private router: Router) {}
+
   phone = '';
   pin = '';
   msg = '';
+  loading = false;
+  showPin = false;
+  year = new Date().getFullYear();
+
+  togglePin() {
+    this.showPin = !this.showPin;
+  }
 
   async login() {
-    try {
-      const data = await this.auth.login(this.phone, this.pin).toPromise();
-      this.auth.setToken(data.token);
-      this.msg = 'Login OK! Bienvenido ' + (data.user?.first_name || '');
-      window.open('http://localhost:5173/preview.html', '_blank');
-      this.router.navigate(['/socios']);
-    } catch (e: any) {
-      this.auth.setToken('demo-token');
-      this.msg = 'Modo demo (backend no disponible).';
-      window.open('http://localhost:5173/preview.html', '_blank');
-      this.router.navigate(['/socios']);
+    if (this.loading) return;
+
+    if (!this.phone.trim() || !/^\d{4}$/.test(this.pin)) {
+      this.msg = 'Ingresa tu teléfono y un PIN de 4 dígitos.';
+      return;
     }
+
+    this.loading = true;
+    this.msg = '';
+    try {
+      const data = await firstValueFrom(this.auth.login(this.phone, this.pin));
+      this.auth.setSession(data.token, data.user);
+      this.router.navigate(['/dashboard']);
+    } catch (e: any) {
+      this.msg = errorMessage(e);
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  /** Entrada de demostración para revisar la interfaz sin backend levantado. */
+  demo() {
+    this.auth.setSession('demo-session', {
+      id: 'demo-owner',
+      first_name: 'Carlos',
+      last_name: 'Mendoza',
+      role_id: 1,
+      gym_id: '001',
+    });
+    this.router.navigate(['/dashboard']);
   }
 }

@@ -1,58 +1,76 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { NgIf } from '@angular/common';
+import { NgIf, NgFor } from '@angular/common';
+import { firstValueFrom } from 'rxjs';
+import { ApiService, errorMessage } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-socios',
   standalone: true,
-  imports: [FormsModule, NgIf],
+  imports: [FormsModule, NgIf, NgFor],
   templateUrl: './socios.html',
   styleUrl: './socios.scss',
 })
-export class Socios {
+export class Socios implements OnInit {
   msg = '';
-  user: any = { first_name: '', last_name: '', phone: '', gym_id: '' };
-  plan: any = { name: '', price: 0, duration_days: 30, gym_id: '' };
-  mem: any = { user_id: '', plan_id: '', gym_id: '' };
+  isError = false;
+  gyms: any[] = [];
+  nextGymId = '';
 
-  token() { return localStorage.getItem('token') || ''; }
+  user: any = { first_name: '', last_name: '', phone: '', email: '', gym_id: '' };
 
-  async createUser() {
+  constructor(private api: ApiService, private auth: AuthService, private cdr: ChangeDetectorRef) {
+    this.user.gym_id = this.auth.user()?.gym_id || '';
+  }
+
+  async ngOnInit() {
+    await this.loadGymSequence();
+  }
+
+  private setMsg(msg: string, isError = false) {
+    this.msg = msg;
+    this.isError = isError;
+  }
+
+  async loadGymSequence() {
     try {
-      const res = await fetch('http://localhost:3000/api/v1/members/users', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + this.token() },
-        body: JSON.stringify(this.user),
-      });
-      const data = await res.json();
+      const data = await firstValueFrom(this.api.gyms());
+      this.gyms = data.gyms || [];
+      this.nextGymId = data.next_id || '001';
+      // El socio pertenece al gimnasio del dueño; el "siguiente ID" solo se usa
+      // si se pulsa "Usar siguiente" (para dar de alta un gimnasio nuevo).
+      if (!this.user.gym_id) this.user.gym_id = this.auth.user()?.gym_id || '001';
     } catch (e: any) {
-      this.msg = `Modo demo: socio ${this.user.first_name} ${this.user.last_name} (no persistido). PIN demo: 1234`;
+      this.setMsg(errorMessage(e), true);
+    } finally {
+      this.cdr.detectChanges();
     }
   }
 
-  async createPlan() {
-    try {
-      const res = await fetch('http://localhost:3000/api/v1/members/plans', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + this.token() },
-        body: JSON.stringify(this.plan),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.message || 'Error');
-      this.msg = 'Plan creado: ' + (data.plan?.id || '');
-    } catch (e: any) { this.msg = e.message; }
+  useNextGymId() {
+    this.user.gym_id = this.nextGymId;
   }
 
-  async assign() {
+  /** Acepta cualquier ID escrito a mano (1, 01, 002...) y lo deja en 3 dígitos. */
+  normalizeGym() {
+    const digits = String(this.user.gym_id || '').replace(/\D/g, '').slice(0, 3);
+    this.user.gym_id = digits ? digits.padStart(3, '0') : '';
+  }
+
+  async createUser() {
     try {
-      const res = await fetch('http://localhost:3000/api/v1/members/memberships', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + this.token() },
-        body: JSON.stringify(this.mem),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.message || 'Error');
-      this.msg = 'Membresía creada: ' + (data.membership?.id || '');
-    } catch (e: any) { this.msg = e.message; }
+      this.normalizeGym();
+      const data = await firstValueFrom(this.api.createUser(this.user));
+      this.setMsg(`Socio creado: ${data.user?.id || ''} - PIN inicial: ${data.pin || ''}`);
+      // Mantiene el último Gym ID usado para registrar varios socios seguidos.
+      const gym = this.user.gym_id;
+      this.user = { first_name: '', last_name: '', phone: '', email: '', gym_id: gym || this.auth.user()?.gym_id || '' };
+      await this.loadGymSequence();
+    } catch (e: any) {
+      this.setMsg(errorMessage(e), true);
+    } finally {
+      this.cdr.detectChanges();
+    }
   }
 }

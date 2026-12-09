@@ -1,0 +1,56 @@
+<div class="page">
+  <p class="banner" [class.error]="isError" [class.ok]="!isError && msg" *ngIf="msg">{{ msg }}</p>
+
+  <div class="card">
+    <div class="head">
+      <div>
+        <h2>Asignar membresía</h2>
+        <p class="muted">Vincula una membresía o pase diario a un socio usando su Gym ID.</p>
+      </div>
+      <span class="badge info">{{ filteredPlans.length }} planes</span>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label for="mg">Gym ID</label>
+        <input id="mg" [(ngModel)]="mem.gym_id"
+               (ngModelChange)="onGymIdInput($event)" (change)="onGymChange()"
+               list="mem-gym-ids" class="mono" inputmode="numeric" maxlength="3"
+               placeholder="Escribe 001, 002…" />
+        <datalist id="mem-gym-ids">
+          <option *ngFor="let g of gyms" [value]="g.id">{{ g.name }}</option>
+        </datalist>
+      </div>
+
+      <div>
+        <label for="ms">Socio</label>
+        <select id="ms" [(ngModel)]="mem.user_id">
+          <option value="">Selecciona un socio</option>
+          <option *ngFor="let s of socios" [value]="s.id">
+            {{ s.first_name }} {{ s.last_name }}{{ s.phone ? ' - ' + s.phone : '' }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label for="mt">Tipo de plan</label>
+        <select id="mt" [(ngModel)]="planType" (ngModelChange)="onPlanTypeChange()">
+          <option value="DAILY">Diario</option>
+          <option value="MEMBERSHIP">Membresía</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="mp">Plan</label>
+        <select id="mp" [(ngModel)]="mem.plan_id" [disabled]="isDailyType">
+          <option value="">{{ isDailyType ? 'Plan diario (automático)' : 'Selecciona un plan' }}</option>
+          <option *ngFor="let p of filteredPlans" [value]="p.id">{{ planLabel(p) }}</option>
+        </select>
+      </div>
+
+      <button class="btn" (click)="assign()">Asignar</button>
+    </div>
+
+    <p class="hint" *ngIf="mem.gym_id && !socios.length">No hay socios para el Gym ID {{ mem.gym_id }}.</p>
+  </div>
+</div>

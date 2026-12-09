@@ -7,7 +7,7 @@ import { AppDataSource } from '@config/database.config';
 import { normalizeGymId } from '@shared/utils/gym';
 import { createPinForUser } from '../auth/auth.service';
 import {
-  createPlan, listPlans, updatePlan, assignMembership,
+  createPlan, listPlans, updatePlan, deletePlan, assignMembership,
   listMembershipsByUser, freezeMembership,
 } from './member.service';
 
@@ -109,6 +109,13 @@ router.patch('/plans/:id', authGuard, requireRoles(1, 2), async (req: any, res: 
   } catch (e) { next(e); }
 });
 
+router.delete('/plans/:id', authGuard, requireRoles(1, 2), async (req: any, res: any, next: any) => {
+  try {
+    const result = await deletePlan(req.params.id);
+    res.json({ status: 'success', result });
+  } catch (e) { next(e); }
+});
+
 // Memberships
 router.post('/memberships', authGuard, requireRoles(1, 2), [
   body('user_id').isString().notEmpty(),
@@ -174,9 +181,13 @@ router.post('/users', authGuard, requireRoles(1,2), [
     const role = roles[0];
     if (!role) throw new AppError('Rol MEMBER no encontrado', 500);
 
-    // Si no escriben Gym ID se reserva el siguiente de la secuencia.
+    // Si no escriben Gym ID, el socio pertenece al gimnasio del usuario que lo crea.
+    // Solo se reserva un ID nuevo cuando el dueño tampoco tiene gimnasio asignado.
     const requested = typeof req.body.gym_id === 'string' ? req.body.gym_id.trim() : '';
-    const gymId = requested ? normalizeGymId(requested) : await allocateNextGymId();
+    const ownerGym = typeof req.user?.gym_id === 'string' ? req.user.gym_id.trim() : '';
+    const gymId = requested
+      ? normalizeGymId(requested)
+      : (ownerGym ? normalizeGymId(ownerGym) : await allocateNextGymId());
     await ensureGym(gymId);
 
     const ur = AppDataSource.getRepository('users') as any;
@@ -206,7 +217,12 @@ router.get('/socios', authGuard, requireRoles(1, 2), async (req: any, res: any, 
               m.start_date, m.end_date,
               p.id AS plan_id, p.name AS plan_name, p.price AS plan_price
        FROM users u
-       LEFT JOIN memberships m ON m.user_id = u.id AND m.status = 'ACTIVE'
+       LEFT JOIN memberships m ON m.id = (
+         SELECT m2.id FROM memberships m2
+         WHERE m2.user_id = u.id AND m2.status = 'ACTIVE'
+         ORDER BY m2.created_at DESC
+         LIMIT 1
+       )
        LEFT JOIN plans p ON p.id = m.plan_id
        WHERE u.role_id = (SELECT id FROM roles WHERE name='MEMBER' LIMIT 1)
          AND (? IS NULL OR u.gym_id = ?)

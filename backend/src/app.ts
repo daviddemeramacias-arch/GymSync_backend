@@ -113,21 +113,31 @@ export class AppFactory {
     app.set('trust proxy', 1);
   }
 
-  // ── Rate Limiting ────────────────────────────────────────────────
+  // ── Rate Limiting (desactivado por defecto) ──────────────────────
   private static applyRateLimiting(app: Application): void {
-    // Global: 300 req / 15 min
+    // Sin restricción por defecto: el 429 cortaba la práctica y parecía un
+    // servidor caído. Solo se activa si RATE_LIMIT_ENABLED=true.
+    if (process.env.RATE_LIMIT_ENABLED !== 'true') {
+      logger.info('Rate limiting desactivado (RATE_LIMIT_ENABLED != true)');
+      return;
+    }
+
+    const globalMax = Number(process.env.RATE_LIMIT_GLOBAL_MAX ?? 1000);
+    const authMax = Number(process.env.RATE_LIMIT_AUTH_MAX ?? 100);
+
+    // Global
     app.use('/api', rateLimit({
       windowMs: 15 * 60 * 1000,
-      max: 300,
+      max: globalMax,
       standardHeaders: true,
       legacyHeaders: false,
       message: { error: 'Demasiadas peticiones. Intenta en 15 minutos.' },
     }));
 
-    // Auth: 10 intentos / 15 min (protección fuerza bruta)
+    // Auth (protección fuerza bruta)
     app.use('/api/auth', rateLimit({
       windowMs: 15 * 60 * 1000,
-      max: 10,
+      max: authMax,
       message: { error: 'Demasiados intentos de autenticación. Intenta más tarde.' },
     }));
   }

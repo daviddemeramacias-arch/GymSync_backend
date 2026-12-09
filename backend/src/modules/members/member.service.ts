@@ -28,6 +28,12 @@ export async function updatePlan(id: string, data: any) {
   return repo.save(plan);
 }
 
+export async function deletePlan(id: string) {
+  const plan = await getPlan(id);
+  await planRepo().remove(plan as any);
+  return { id };
+}
+
 export async function assignMembership(data: { user_id: string; plan_id: string; gym_id: string; start_date?: Date }) {
   const plan = await getPlan(data.plan_id);
   const start = data.start_date ? new Date(data.start_date) : new Date();

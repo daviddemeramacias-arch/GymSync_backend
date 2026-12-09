@@ -1,0 +1,43 @@
+<div class="page">
+  <p class="banner" [class.error]="isError" [class.ok]="!isError && msg" *ngIf="msg">{{ msg }}</p>
+
+  <div class="card">
+    <div class="head">
+      <div>
+        <h2>Cuentas registradas</h2>
+        <p class="muted">Edita o elimina cuentas existentes.</p>
+      </div>
+      <button class="btn ghost sm" type="button" (click)="load()" [disabled]="loading">{{ loading ? 'Cargando...' : 'Actualizar' }}</button>
+    </div>
+
+    <div class="empty" *ngIf="!accounts.length && !loading">
+      <strong>No hay cuentas registradas</strong>
+      Agrega una cuenta desde la opción "Cuenta" para que los socios puedan pagar desde la PWA.
+    </div>
+
+    <div class="table-wrap" *ngIf="accounts.length">
+      <table>
+        <thead>
+          <tr><th>Banco</th><th>Tipo</th><th>Número</th><th>Titular</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of accounts">
+            <td><strong>{{ a.bank_name }}</strong></td>
+            <td>{{ typeLabel(a.account_type) }}</td>
+            <td class="mono">{{ a.account_number }}</td>
+            <td>{{ a.account_holder }}</td>
+            <td>
+              <span class="badge" [class.ok]="a.is_active" [class.bad]="!a.is_active">{{ a.is_active ? 'Activa' : 'Inactiva' }}</span>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button class="btn ghost sm" type="button" (click)="edit(a)">Editar</button>
+                <button class="btn danger sm" type="button" (click)="remove(a)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

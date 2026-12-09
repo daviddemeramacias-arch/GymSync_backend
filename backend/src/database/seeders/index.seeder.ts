@@ -63,12 +63,12 @@ async function main() {
     const ownerId = await ensureUser(gymId, ownerRole.id, {
       first_name: 'Carlos',
       last_name: 'Mendoza',
-      phone: '+593999000001',
+      phone: '0999000001',
     });
     const memberId = await ensureUser(gymId, memberRole.id, {
       first_name: 'Ana',
       last_name: 'Torres',
-      phone: '+593999000002',
+      phone: '0999000002',
     });
 
     // Plan demo
@@ -131,8 +131,8 @@ async function main() {
 
     console.log('');
     console.log('✅ Seed completado');
-    console.log('   OWNER  → teléfono +593999000001 · PIN 1234 · id ' + ownerId);
-    console.log('   SOCIO  → teléfono +593999000002 · PIN 1234 · id ' + memberId);
+    console.log('   OWNER  → teléfono 0999000001 · PIN 1234 · id ' + ownerId);
+    console.log('   SOCIO  → teléfono 0999000002 · PIN 1234 · id ' + memberId);
     console.log('');
   } finally {
     await AppDataSource.destroy();

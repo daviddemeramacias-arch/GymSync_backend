@@ -3,6 +3,7 @@ import { body } from 'express-validator';
 import { validationResult } from 'express-validator';
 import { authGuard, requireRoles } from '../auth/auth.middleware';
 import { AppError } from '@shared/utils/app-error';
+import { normalizeGymId } from '@shared/utils/gym';
 import { AppDataSource } from '@config/database.config';
 
 const router = Router();
@@ -13,7 +14,8 @@ router.post('/validate', authGuard, [
   body('method').isIn(['QR','PIN','BIOMETRIC','MANUAL']),
 ], validate, async (req:any,res:any,next:any)=>{
   try{
-    const { gym_id, method, code_4digit, user_id } = req.body;
+    const gym_id = normalizeGymId(req.body.gym_id);
+    const { method, code_4digit, user_id } = req.body;
     if (code_4digit) {
       const rows = await AppDataSource.query('SELECT * FROM access_tokens WHERE code_4digit=? AND gym_id=? AND used=false AND expires_at>NOW()', [code_4digit,gym_id]);
       if(!rows.length) return res.status(403).json({status:'error',result:'DENIED',reason:'Token inválido o usado'});
@@ -35,7 +37,7 @@ router.post('/validate', authGuard, [
 
 router.get('/aforo', authGuard, async (req:any,res:any,next:any)=>{
   try{
-    const gym_id=req.query.gym_id||req.user?.gym_id;
+    const gym_id=normalizeGymId(req.query.gym_id||req.user?.gym_id);
     const rows=await AppDataSource.query("SELECT COUNT(*) c FROM access_logs WHERE gym_id=? AND result='GRANTED' AND DATE(created_at)=CURDATE()",[gym_id]);
     res.json({status:'success',aforo: rows[0].c});
   }catch(e){next(e);}

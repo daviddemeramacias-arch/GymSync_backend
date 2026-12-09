@@ -1,10 +1,139 @@
-<div class="login-card">
-  <h1>GymSync Admin</h1>
-  <p class="sub">Ingrese con PIN inicial (4 dígitos)</p>
-  <label>Teléfono</label>
-  <input [(ngModel)]="phone" placeholder="+593..." />
-  <label>PIN</label>
-  <input [(ngModel)]="pin" type="password" maxlength="4" />
-  <button (click)="login()">Ingresar</button>
-  <p *ngIf="msg" class="msg">{{msg}}</p>
+<div class="login">
+  <section class="login-visual" aria-label="GymSync">
+    <span class="orb orb-a" aria-hidden="true"></span>
+    <span class="orb orb-b" aria-hidden="true"></span>
+    <span class="grid-lines" aria-hidden="true"></span>
+
+    <div class="visual-inner">
+      <div class="brand-lockup">
+        <span class="logo">GS</span>
+        <div>
+          <strong>GymSync</strong>
+          <small>Plataforma de gestión</small>
+        </div>
+      </div>
+
+      <div class="hero-copy">
+        <span class="eyebrow">
+          <app-icon name="sparkles-outline" />
+          Operación inteligente
+        </span>
+        <h1>La operación de tu gimnasio,<br /><span>en un solo panel.</span></h1>
+        <p>Socios, cobros, accesos y marketplace sincronizados en tiempo real.</p>
+      </div>
+
+      <div class="feature-list">
+        <div class="feature">
+          <span class="feature-ico"><app-icon name="people-outline" /></span>
+          <div>
+            <strong>Socios y membresías</strong>
+            <small>Altas, renovaciones y bajas sin fricción.</small>
+          </div>
+        </div>
+        <div class="feature">
+          <span class="feature-ico"><app-icon name="card-outline" /></span>
+          <div>
+            <strong>Cobros y arqueo</strong>
+            <small>Validación de pagos y cierre diario.</small>
+          </div>
+        </div>
+        <div class="feature">
+          <span class="feature-ico"><app-icon name="qr-code-outline" /></span>
+          <div>
+            <strong>Accesos por QR</strong>
+            <small>Control de ingresos y aforo en vivo.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="visual-foot">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Operación en tiempo real · Datos protegidos</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-card">
+      <div class="card-head">
+        <h2>Ingresa a tu panel</h2>
+      </div>
+
+      <form (ngSubmit)="login()" novalidate>
+        <label for="phone">Teléfono</label>
+        <div class="input-wrap">
+          <app-icon name="call-outline" />
+          <input
+            id="phone"
+            name="phone"
+            [(ngModel)]="phone"
+            type="tel"
+            inputmode="tel"
+            placeholder="+593 99 900 0001"
+            maxlength="16"
+            autocomplete="username"
+          />
+        </div>
+
+        <label for="pin">PIN de 4 dígitos</label>
+        <div class="input-wrap">
+          <app-icon name="lock-closed-outline" />
+          <input
+            id="pin"
+            name="pin"
+            [(ngModel)]="pin"
+            [type]="showPin ? 'text' : 'password'"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="••••"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="input-action"
+            (click)="togglePin()"
+            [attr.aria-label]="showPin ? 'Ocultar PIN' : 'Mostrar PIN'"
+          >
+            <app-icon [name]="showPin ? 'eye-off-outline' : 'eye-outline'" />
+          </button>
+        </div>
+
+        <p class="secure-note">
+          <app-icon name="shield-checkmark-outline" />
+          <span>Acceso protegido con PIN y sesión segura.</span>
+        </p>
+
+        <button
+          class="btn block login-submit"
+          type="submit"
+          [disabled]="loading"
+          [class.loading]="loading"
+        >
+          <span>{{ loading ? 'Ingresando...' : 'Ingresar al panel' }}</span>
+          <app-icon *ngIf="!loading" name="arrow-forward" />
+        </button>
+      </form>
+
+      <p class="msg" *ngIf="msg" role="alert">
+        <app-icon name="warning-outline" />
+        <span>{{ msg }}</span>
+      </p>
+
+      <div class="divider"><span>o</span></div>
+
+      <button class="btn ghost block" type="button" (click)="demo()">
+        <app-icon name="sparkles-outline" />
+        <span>Explorar demo del panel</span>
+      </button>
+
+      <p class="foot">
+        ¿Eres socio? Usa la app <strong>GymSync Socio</strong> en tu celular.
+      </p>
+      <p class="foot muted">
+        ¿Necesitas ayuda para ingresar? Contacta a recepción.
+      </p>
+
+      <p class="copyright">© {{ year }} GymSync · Gestión de gimnasios</p>
+    </div>
+  </section>
 </div>

@@ -1,0 +1,154 @@
+.card p.muted { margin: 0 0 6px; font-size: 12.5px; }
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  h2 { margin: 0; }
+}
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.pin {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--moss);
+}
+
+.link {
+  display: block;
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--teal);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover { text-decoration: underline; }
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.btn.xs {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 11px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.btn.warn {
+  background: #f59e0b;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(245, 158, 11, .22);
+}
+.btn.warn:hover {
+  background: #d97706;
+  transform: translateY(-1px);
+}
+.btn.warn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.edit-row td {
+  background: rgba(67, 127, 145, .05);
+}
+
+.edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  align-items: end;
+
+  label { margin-top: 0; }
+}
+
+.edit-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.gym-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(67, 127, 145, .1);
+  color: var(--teal);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .head { align-items: flex-start; flex-direction: column; }
+}
+
+.vence-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+
+  .link {
+    margin-top: 4px;
+    align-self: flex-start;
+  }
+}
+
+.link:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+.extend-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 20px;
+}
+
+.extend-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+
+  strong { color: var(--moss); font-size: 13px; }
+}
+
+.extend-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+
+  label { margin: 0; }
+}
+
+.days-input {
+  width: 96px;
+}

@@ -1,8 +1,136 @@
-<nav style="background:#4C5E51;color:#fff;padding:8px 14px;display:flex;gap:10px;font-size:13px">
-  <a href="/socios" style="color:#fff;text-decoration:none">Socios</a>
-  <a href="/pagos" style="color:#fff;text-decoration:none">Pagos</a>
-  <a href="/marketplace" style="color:#fff;text-decoration:none">Marketplace</a>
-  <a href="/rutinas" style="color:#fff;text-decoration:none">Rutinas</a>
-  <a href="/notificaciones" style="color:#fff;text-decoration:none">Notificaciones</a>
-</nav>
-<router-outlet />
+<div class="shell" [class.bare]="!showShell" [class.menu-open]="menuOpen">
+  <div class="backdrop" *ngIf="showShell" (click)="closeMenu()" aria-hidden="true"></div>
+
+  <aside class="sidebar" *ngIf="showShell">
+    <div class="brand">
+      <span class="brand-mark">GS</span>
+      <div class="brand-text">
+        <strong>GymSync</strong>
+        <small>Panel del gimnasio</small>
+      </div>
+    </div>
+
+        <nav class="nav" aria-label="Navegación principal">
+      <span class="nav-label">Operación</span>
+      <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMenu()">
+        <app-icon name="grid-outline" /><span>Dashboard</span>
+      </a>
+
+      <button class="nav-group" type="button" (click)="toggleGroup('socios')" [class.open]="isGroupOpen('socios')" [class.active-group]="pageTitle === 'Socios y membresias' || pageTitle === 'Nuevo plan' || pageTitle === 'Planes existentes' || pageTitle === 'Asignar membresía' || pageTitle === 'Todos los socios'">
+        <app-icon name="people-outline" /><span>Socios</span>
+        <span class="nav-caret">{{ isGroupOpen('socios') ? '▾' : '▸' }}</span>
+      </button>
+      <div class="nav-children" *ngIf="isGroupOpen('socios')">
+        <a routerLink="/socios" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="person-add-outline" /><span>Registro</span>
+        </a>
+        <a routerLink="/socios/nuevo-plan" routerLinkActive="active" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="add-circle-outline" /><span>Nuevo plan</span>
+        </a>
+        <a routerLink="/socios/planes-existentes" routerLinkActive="active" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="pricetags-outline" /><span>Planes existentes</span>
+        </a>
+        <a routerLink="/socios/asignar-membresia" routerLinkActive="active" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="card-outline" /><span>Asignar membresía</span>
+        </a>
+        <a routerLink="/socios/todos" routerLinkActive="active" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="list-outline" /><span>Todos los Socios</span>
+        </a>
+      </div>
+
+      <a routerLink="/acceso" routerLinkActive="active" (click)="closeMenu()">
+        <app-icon name="qr-code-outline" /><span>Accesos</span>
+      </a>
+
+      <button class="nav-group" type="button" (click)="toggleGroup('pagos')" [class.open]="isGroupOpen('pagos')" [class.active-group]="pageTitle === 'Pagos y cobros' || pageTitle === 'Cuentas bancarias' || pageTitle === 'Cuentas registradas'">
+        <app-icon name="card-outline" /><span>Pagos</span>
+        <span class="nav-caret">{{ isGroupOpen('pagos') ? '▾' : '▸' }}</span>
+      </button>
+      <div class="nav-children" *ngIf="isGroupOpen('pagos')">
+        <a routerLink="/pagos" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="receipt-outline" /><span>Comprobantes</span>
+        </a>
+        <a routerLink="/pagos/cuentas" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="business-outline" /><span>Cuenta</span>
+        </a>
+        <a routerLink="/pagos/cuentas-registradas" routerLinkActive="active" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="list-outline" /><span>Cuentas registradas</span>
+        </a>
+      </div>
+
+      <span class="nav-label">Crecimiento</span>
+
+      <button class="nav-group" type="button" (click)="toggleGroup('marketplace')" [class.open]="isGroupOpen('marketplace')" [class.active-group]="pageTitle === 'Nuevo producto' || pageTitle === 'Registrar pedido' || pageTitle === 'Compras' || pageTitle === 'Catálogo' || pageTitle === 'Marketplace'">
+        <app-icon name="storefront-outline" /><span>Marketplace</span>
+        <span class="nav-caret">{{ isGroupOpen('marketplace') ? '▾' : '▸' }}</span>
+      </button>
+      <div class="nav-children" *ngIf="isGroupOpen('marketplace')">
+        <a routerLink="/marketplace/nuevo-producto" routerLinkActive="active" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="add-circle-outline" /><span>Nuevo producto</span>
+        </a>
+        <a routerLink="/marketplace/registrar-pedido" routerLinkActive="active" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="receipt-outline" /><span>Registrar pedido</span>
+        </a>
+        <a routerLink="/marketplace/compras" routerLinkActive="active" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="cart-outline" /><span>Compras</span>
+        </a>
+        <a routerLink="/marketplace/catalogo" routerLinkActive="active" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="list-outline" /><span>Catálogo</span>
+        </a>
+      </div>
+
+      <button class="nav-group" type="button" (click)="toggleGroup('rutinas')" [class.open]="isGroupOpen('rutinas')" [class.active-group]="pageTitle === 'Nueva rutina' || pageTitle === 'Rutinas del gimnasio' || pageTitle === 'Rutinas'">
+        <app-icon name="barbell-outline" /><span>Rutinas</span>
+        <span class="nav-caret">{{ isGroupOpen('rutinas') ? '▾' : '▸' }}</span>
+      </button>
+      <div class="nav-children" *ngIf="isGroupOpen('rutinas')">
+        <a routerLink="/rutinas/nueva" routerLinkActive="active" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="add-circle-outline" /><span>Nueva rutina</span>
+        </a>
+        <a routerLink="/rutinas/lista" routerLinkActive="active" class="nav-sub" (click)="closeMenu()">
+          <app-icon name="list-outline" /><span>Rutinas del gimnasio</span>
+        </a>
+      </div>
+      <a routerLink="/notificaciones" routerLinkActive="active" (click)="closeMenu()">
+        <app-icon name="notifications-outline" /><span>Notificaciones</span>
+      </a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="who">
+        <span class="avatar">{{ initials }}</span>
+        <div class="who-text">
+          <strong>{{ userName }}</strong>
+          <small>{{ roleLabel }}</small>
+        </div>
+      </div>
+      <button class="btn ghost sm block" (click)="logout()">
+        <app-icon name="log-out-outline" /><span>Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar" *ngIf="showShell">
+      <div class="topbar-title">
+        <button class="icon-btn menu-btn" type="button" (click)="toggleMenu()" aria-label="Abrir menú">
+          <app-icon name="menu-outline" />
+        </button>
+        <div>
+          <h1>{{ pageTitle }}</h1>
+          <p>{{ today }} · {{ pageSubtitle }}</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill">
+          <app-icon name="business-outline" />
+          Gym {{ gymId }}
+        </span>
+      </div>
+    </header>
+
+    <div class="content">
+      <router-outlet />
+    </div>
+  </main>
+</div>

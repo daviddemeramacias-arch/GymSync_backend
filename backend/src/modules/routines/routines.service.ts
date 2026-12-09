@@ -22,7 +22,7 @@ export async function createRoutine(d:any){
 export async function listRoutines(gym_id:string){ return AppDataSource.query('SELECT * FROM workout_routines WHERE gym_id=? AND is_active=true ORDER BY created_at DESC',[gym_id]); }
 export async function updateRoutine(id:string, d:any){
   const fields:string[]=[]; const params:any[]=[];
-  for (const k of ['name','description','exercise','duration_weeks','difficulty','is_active']) {
+  for (const k of ['gym_id','name','description','exercise','duration_weeks','difficulty','is_active']) {
     if (d[k] !== undefined) { fields.push(`${k}=?`); params.push(d[k]); }
   }
   if (d.sets_count !== undefined || d.sets !== undefined) { fields.push('sets_count=?'); params.push(d.sets_count ?? d.sets); }
